@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lançamento de Notas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --primary-color: #1D9FE0; /* Roxo vibrante */
+        --secondary-color: #483D8B; /* Azul roxeado escuro */
+        --background-light: #f3f0f7; /* Fundo mais claro com tom roxo */
+        --border-color: #B0C4DE; /* Azul acinzentado para bordas */
+        --error-color: #DC143C; /* Vermelho mais forte */
+        --button-hover: #8A2BE2; /* Azul violeta para hover */
+        --delete-button-bg: #E74C3C;
+        --delete-button-hover-bg: #C0392B;
+        --cancel-button-bg: #778899; /* Cinza para cancelar */
+        --cancel-button-hover-bg: #6c757d;
+        --table-header-bg: #483D8B; /* Azul roxeado para cabeçalho da tabela */
+        --table-header-text: #ffffff;
+      }
+
+      body {
+        font-family: 'Roboto', sans-serif;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        color: var(--secondary-color);
+        background: url('https://static.mundoeducacao.uol.com.br/mundoeducacao/2022/03/dia-escola.jpg') no-repeat center center fixed;
+        background-size: cover;
+        position: relative;
+      }
+
+      body::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.65);
+        z-index: 0;
+      }
+
+      .page-container {
+        background-color: rgba(255, 255, 255, 0.98);
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+        width: 90%;
+        max-width: 1200px;
+        margin-top: 40px;
+        margin-bottom: 40px;
+        z-index: 1;
+        animation: fadeIn 0.8s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      h1, h2 {
+        color: var(--primary-color);
+        text-align: center;
+        margin-bottom: 25px;
+        font-weight: 700;
+        text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+      }
+
+      .btn-back {
+        background-color: var(--cancel-button-bg);
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        margin-bottom: 25px;
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+        width: fit-content;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      }
+
+      .btn-back:hover {
+        background-color: var(--cancel-button-hover-bg);
+        transform: translateY(-2px);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        background-color: #fff;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      table thead {
+        background-color: var(--table-header-bg);
+        color: var(--table-header-text);
+      }
+
+      table th,
+      table td {
+        border: 1px solid var(--border-color);
+        padding: 15px;
+        text-align: left;
+        font-size: 16px;
+      }
+
+      table tbody tr:nth-child(even) {
+        background-color: var(--background-light);
+      }
+
+      table tbody tr:hover {
+        background-color: #e0e7eb;
+      }
+
+      table .action-buttons button {
+        margin-right: 10px;
+        padding: 9px 14px;
+        font-size: 1em;
+        border-radius: 6px;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      }
+
+      table .action-buttons .btn-edit {
+        background-color: var(--primary-color);
+      }
+
+      table .action-buttons .btn-edit:hover {
+        background-color: var(--button-hover);
+        transform: translateY(-1px);
+      }
+
+      table .action-buttons .btn-delete {
+        background-color: var(--delete-button-bg);
+      }
+
+      table .action-buttons .btn-delete:hover {
+        background-color: var(--delete-button-hover-bg);
+        transform: translateY(-1px);
+      }
+
+      .form-container {
+        background-color: rgba(255, 255, 255, 0.98);
+        padding: 35px;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+        width: 480px;
+        max-width: 90%;
+        margin-top: 50px;
+        margin-left: auto;
+        margin-right: auto;
+        z-index: 1;
+      }
+
+      .form-container h2 {
+        margin-bottom: 30px;
+        font-size: 26px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+        text-align: left;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 500;
+        font-size: 16px;
+        color: var(--secondary-color);
+      }
+
+      .form-group input[type="text"],
+      .form-group input[type="number"],
+      .form-group input[type="date"],
+      .form-group select {
+        width: calc(100% - 28px);
+        padding: 14px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 17px;
+        background-color: var(--background-light);
+        color: var(--secondary-color);
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+      }
+
+      .form-group input[type="text"]:focus,
+      .form-group input[type="number"]:focus,
+      .form-group input[type="date"]:focus,
+      .form-group select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 4px rgba(106, 13, 173, 0.25);
+        outline: none;
+      }
+
+      .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 35px;
+        justify-content: center;
+      }
+
+      .form-actions button[type="submit"] {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 14px 30px;
+        border-radius: 8px;
+        font-size: 17px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+      }
+
+      .form-actions button[type="submit"]:hover {
+        background-color: var(--button-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+      }
+
+      .form-actions button[type="button"] {
+        background-color: var(--cancel-button-bg);
+        color: white;
+        padding: 14px 30px;
+        border-radius: 8px;
+        font-size: 17px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+      }
+
+      .form-actions button[type="button"]:hover {
+        background-color: var(--cancel-button-hover-bg);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-container">
+      <h1>Lançamento de Notas</h1>
+      <button class="btn-back" onclick="window.location.href='/principal.html'">Voltar</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Aluno</th>
+            <th>Disciplina</th>
+            <th>Professor</th>
+            <th>Nota Final</th>
+            <th>Data Lançamento</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaNotas">
+          <!-- Linhas serão inseridas dinamicamente -->
+        </tbody>
+      </table>
+
+      <div class="form-container">
+        <h2 id="tituloForm">Lançar Nova Nota</h2>
+        <form id="formNota">
+          <input type="hidden" id="lancamentoId" />
+
+          <div class="form-group">
+            <label for="alunoSelect">Aluno*:</label>
+            <select id="alunoSelect" required>
+              <option value="">Selecione um aluno</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="disciplinaSelect">Disciplina*:</label>
+            <select id="disciplinaSelect" required>
+              <option value="">Selecione uma disciplina</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="notaFinal">Nota Final (0-10)*:</label>
+            <input type="number" id="notaFinal" required min="0" max="10" step="0.01" />
+          </div>
+
+          <div class="form-group">
+            <label for="dataLancamento">Data de Lançamento*:</label>
+            <input type="date" id="dataLancamento" required />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit">Salvar Lançamento</button>
+            <button type="button" onclick="limparForm()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      let notas = [];
+      let alunosDisponiveis = [];
+      let disciplinasDisponiveis = [];
+
+      async function verificarSessao() {
+        try {
+          const response = await fetch("/api/auth/sessao");
+          if (!response.ok) {
+            window.location.href = "/login.html";
+            return;
+          }
+        } catch (error) {
+          console.error("Erro ao verificar sessão:", error);
+          alert("Erro ao verificar sua sessão. Por favor, faça login novamente.");
+          window.location.href = "/login.html";
+        }
+      }
+
+      async function carregarDadosIniciais() {
+        await carregarAlunosParaSelect();
+        await carregarDisciplinasParaSelect();
+        await carregarNotas();
+      }
+
+      async function carregarAlunosParaSelect() {
+        try {
+          const response = await fetch("/api/alunos");
+          if (!response.ok) {
+            if (response.status === 401) {
+              throw new Error("Sessão expirada ou não autorizado.");
+            }
+            throw new Error(`Erro HTTP: ${response.status}`);
+          }
+          alunosDisponiveis = await response.json();
+          const selectAluno = document.getElementById("alunoSelect");
+          selectAluno.innerHTML = '<option value="">Selecione um aluno</option>';
+          alunosDisponiveis.forEach(aluno => {
+            const option = document.createElement("option");
+            option.value = aluno.id_aluno;
+            option.textContent = aluno.nome;
+            selectAluno.appendChild(option);
+          });
+        } catch (error) {
+          console.error("Erro ao carregar alunos para select:", error);
+          alert("Não foi possível carregar a lista de alunos para seleção.");
+          window.location.href = "/login.html"; // Redireciona se a sessão expirou
+        }
+      }
+
+      async function carregarDisciplinasParaSelect() {
+        try {
+          const response = await fetch("/api/disciplinas");
+          if (!response.ok) {
+            if (response.status === 401) {
+              throw new Error("Sessão expirada ou não autorizado.");
+            }
+            throw new Error(`Erro HTTP: ${response.status}`);
+          }
+          disciplinasDisponiveis = await response.json();
+          const selectDisciplina = document.getElementById("disciplinaSelect");
+          selectDisciplina.innerHTML = '<option value="">Selecione uma disciplina</option>';
+          disciplinasDisponiveis.forEach(disciplina => {
+            const option = document.createElement("option");
+            option.value = disciplina.id_disciplina;
+            option.textContent = disciplina.nome;
+            selectDisciplina.appendChild(option);
+          });
+        } catch (error) {
+          console.error("Erro ao carregar disciplinas para select:", error);
+          alert("Não foi possível carregar a lista de disciplinas para seleção.");
+          window.location.href = "/login.html"; // Redireciona se a sessão expirou
+        }
+      }
+
+
+      async function carregarNotas() {
+        try {
+          const response = await fetch("/api/notas");
+          if (!response.ok) {
+            if (response.status === 401) {
+              alert("Sessão expirada ou não autorizado. Faça login novamente.");
+              window.location.href = "/login.html";
+            }
+            throw new Error(`Erro HTTP: ${response.status}`);
+          }
+          notas = await response.json();
+          renderizarTabela(notas);
+        } catch (error) {
+          console.error("Erro ao carregar notas:", error);
+          alert("Não foi possível carregar a lista de lançamentos de notas.");
+        }
+      }
+
+      function renderizarTabela(listaNotas) {
+        const tbody = document.getElementById("tabelaNotas");
+        tbody.innerHTML = "";
+
+        if (listaNotas.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">Nenhum lançamento de nota encontrado.</td></tr>';
+          return;
+        }
+
+        listaNotas.forEach((nota) => {
+          const tr = document.createElement("tr");
+          // Adição de uma verificação para garantir que nota.nota_final é um número
+          const notaFormatada = typeof nota.nota_final === 'number' ? nota.nota_final.toFixed(2) : (nota.nota_final || 'N/A');
+
+          tr.innerHTML = `
+            <td>${nota.id_lancamento}</td>
+            <td>${nota.nome_aluno}</td>
+            <td>${nota.nome_disciplina}</td>
+            <td>${nota.nome_professor}</td>
+            <td>${notaFormatada}</td>
+            <td>${nota.data_lancamento}</td>
+            <td class="action-buttons">
+              <button class="btn-edit" onclick="editarNota(${nota.id_lancamento})">Editar</button>
+              <button class="btn-delete" onclick="excluirNota(${nota.id_lancamento})">Excluir</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById("formNota").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const id = document.getElementById("lancamentoId").value;
+        const id_aluno = document.getElementById("alunoSelect").value;
+        const id_disciplina = document.getElementById("disciplinaSelect").value;
+        const nota_final = document.getElementById("notaFinal").value;
+        const data_lancamento = document.getElementById("dataLancamento").value;
+
+        if (!id_aluno || !id_disciplina || nota_final === '' || !data_lancamento) {
+            alert("Por favor, preencha todos os campos obrigatórios.");
+            return;
+        }
+        if (isNaN(parseFloat(nota_final)) || parseFloat(nota_final) < 0 || parseFloat(nota_final) > 10) {
+            alert("Nota final deve ser um número entre 0 e 10.");
+            return;
+        }
+
+        const dados = { id_aluno, id_disciplina, nota_final: parseFloat(nota_final), data_lancamento };
+
+        let url = "/api/notas/lancar";
+        let method = "POST";
+
+        if (id) {
+          url = `/api/notas/${id}`;
+          method = "PUT";
+        }
+
+        try {
+          const response = await fetch(url, {
+            method: method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(dados),
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            alert(data.mensagem);
+            limparForm();
+            carregarNotas();
+          } else {
+            if (response.status === 401) {
+              alert("Sessão expirada ou não autorizado. Faça login novamente.");
+              window.location.href = "/login.html";
+            }
+            alert("Erro ao salvar nota: " + (data.erro || "Tente novamente."));
+          }
+        } catch (error) {
+          console.error("Erro na requisição de salvar nota:", error);
+          alert("Não foi possível conectar ao servidor para salvar a nota.");
+        }
+      });
+
+      function editarNota(id) {
+        const notaParaEditar = notas.find((nota) => nota.id_lancamento === id);
+        if (notaParaEditar) {
+          document.getElementById("tituloForm").textContent = "Editar Lançamento de Nota";
+          document.getElementById("lancamentoId").value = notaParaEditar.id_lancamento;
+          document.getElementById("alunoSelect").value = notaParaEditar.id_aluno;
+          document.getElementById("disciplinaSelect").value = notaParaEditar.id_disciplina;
+          document.getElementById("notaFinal").value = notaParaEditar.nota_final;
+          document.getElementById("dataLancamento").value = notaParaEditar.data_lancamento;
+        } else {
+          alert("Lançamento de nota não encontrado para edição.");
+        }
+      }
+
+      async function excluirNota(id) {
+        if (!confirm("Deseja realmente excluir este lançamento de nota?")) return;
+
+        try {
+          const response = await fetch(`/api/notas/${id}`, {
+            method: "DELETE",
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            alert(data.mensagem);
+            carregarNotas();
+          } else {
+            if (response.status === 401) {
+              alert("Sessão expirada ou não autorizado. Faça login novamente.");
+              window.location.href = "/login.html";
+            }
+            alert("Erro ao excluir lançamento de nota: " + (data.erro || "Tente novamente."));
+          }
+        } catch (error) {
+          console.error("Erro na requisição de exclusão:", error);
+          alert("Não foi possível conectar ao servidor para excluir o lançamento de nota.");
+        }
+      }
+
+      function limparForm() {
+        document.getElementById("tituloForm").textContent = "Lançar Nova Nota";
+        document.getElementById("formNota").reset();
+        document.getElementById("lancamentoId").value = "";
+      }
+
+      verificarSessao();
+      carregarDadosIniciais();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cadastro de Alunos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+      /* Seu CSS será inserido aqui */
+      :root {
+        --primary-color: #1D9FE0; /* Roxo vibrante */
+        --secondary-color: #483D8B; /* Azul roxeado escuro */
+        --background-light: #f3f0f7; /* Fundo mais claro com tom roxo */
+        --border-color: #B0C4DE; /* Azul acinzentado para bordas */
+        --error-color: #DC143C; /* Vermelho mais forte */
+        --button-hover: #8A2BE2; /* Azul violeta para hover */
+        --delete-button-bg: #E74C3C;
+        --delete-button-hover-bg: #C0392B;
+        --cancel-button-bg: #778899; /* Cinza para cancelar */
+        --cancel-button-hover-bg: #6c757d;
+        --table-header-bg: #483D8B; /* Azul roxeado para cabeçalho da tabela */
+        --table-header-text: #ffffff;
+      }
+
+      body {
+        font-family: 'Roboto', sans-serif;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        color: var(--secondary-color);
+        background: url('https://static.mundoeducacao.uol.com.br/mundoeducacao/2022/03/dia-escola.jpg') no-repeat center center fixed;
+        background-size: cover;
+        position: relative;
+      }
+
+      body::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.65); /* Levemente mais escuro */
+        z-index: 0;
+      }
+
+      .page-container {
+        background-color: rgba(255, 255, 255, 0.98); /* Mais opaco */
+        padding: 30px;
+        border-radius: 12px; /* Bordas mais suaves */
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35); /* Sombra mais pronunciada */
+        width: 90%;
+        max-width: 1200px;
+        margin-top: 40px;
+        margin-bottom: 40px;
+        z-index: 1;
+        animation: fadeIn 0.8s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      h1, h2 {
+        color: var(--primary-color);
+        text-align: center;
+        margin-bottom: 25px;
+        font-weight: 700;
+        text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+      }
+
+      .btn-back {
+        background-color: var(--cancel-button-bg);
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px; /* Bordas mais suaves */
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        margin-bottom: 25px;
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+        width: fit-content;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      }
+
+      .btn-back:hover {
+        background-color: var(--cancel-button-hover-bg);
+        transform: translateY(-2px);
+      }
+
+      .search-area {
+        display: flex;
+        gap: 15px; /* Mais espaço */
+        margin-bottom: 30px;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap; /* Para responsividade */
+      }
+
+      .search-area label {
+        margin-bottom: 0;
+        font-weight: 500;
+        font-size: 16px;
+      }
+
+      .search-area input[type="text"] {
+        padding: 12px; /* Maior padding */
+        border: 1px solid var(--border-color);
+        border-radius: 8px; /* Bordas mais suaves */
+        width: 280px; /* Mais largo */
+        font-size: 16px;
+        background-color: var(--background-light);
+        color: var(--secondary-color);
+        box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+      }
+
+      .search-area button {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 12px 18px; /* Maior padding */
+        border: none;
+        border-radius: 8px; /* Bordas mais suaves */
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      }
+
+      .search-area button:hover {
+        background-color: var(--button-hover);
+        transform: translateY(-2px);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 25px; /* Mais espaço */
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15); /* Sombra mais visível */
+        background-color: #fff;
+        border-radius: 10px; /* Bordas arredondadas para a tabela */
+        overflow: hidden; /* Garante que as bordas arredondadas funcionem */
+      }
+
+      table thead {
+        background-color: var(--table-header-bg);
+        color: var(--table-header-text);
+      }
+
+      table th,
+      table td {
+        border: 1px solid var(--border-color);
+        padding: 15px; /* Maior padding */
+        text-align: left;
+        font-size: 16px;
+      }
+
+      table tbody tr:nth-child(even) {
+        background-color: var(--background-light);
+      }
+
+      table tbody tr:hover {
+        background-color: #e0e7eb; /* Cor de hover mais suave */
+      }
+
+      table .action-buttons button {
+        margin-right: 10px; /* Mais espaço */
+        padding: 9px 14px; /* Maior padding */
+        font-size: 1em;
+        border-radius: 6px;
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      }
+
+      table .action-buttons .btn-edit {
+        background-color: var(--primary-color);
+      }
+
+      table .action-buttons .btn-edit:hover {
+        background-color: var(--button-hover);
+        transform: translateY(-1px);
+      }
+
+      table .action-buttons .btn-delete {
+        background-color: var(--delete-button-bg);
+      }
+
+      table .action-buttons .btn-delete:hover {
+        background-color: var(--delete-button-hover-bg);
+        transform: translateY(-1px);
+      }
+
+      .form-container {
+        background-color: rgba(255, 255, 255, 0.98);
+        padding: 35px; /* Mais padding */
+        border-radius: 12px; /* Bordas mais suaves */
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+        width: 480px; /* Mais largo */
+        max-width: 90%;
+        margin-top: 50px; /* Mais espaço */
+        margin-left: auto;
+        margin-right: auto;
+        z-index: 1;
+      }
+
+      .form-container h2 {
+        margin-bottom: 30px; /* Mais espaço */
+        font-size: 26px;
+      }
+
+      .form-group {
+        margin-bottom: 20px; /* Mais espaço */
+        text-align: left;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 10px; /* Mais espaço */
+        font-weight: 500;
+        font-size: 16px;
+        color: var(--secondary-color);
+      }
+
+      .form-group input[type="text"],
+      .form-group input[type="number"],
+      .form-group select {
+        width: calc(100% - 28px); /* Ajuste no width */
+        padding: 14px; /* Maior padding */
+        border: 1px solid var(--border-color);
+        border-radius: 8px; /* Bordas mais suaves */
+        font-size: 17px;
+        background-color: var(--background-light);
+        color: var(--secondary-color);
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+      }
+
+      .form-group input[type="text"]:focus,
+      .form-group input[type="number"]:focus,
+      .form-group select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 4px rgba(106, 13, 173, 0.25); /* Sombra de foco com cor primária */
+        outline: none;
+      }
+
+      .form-actions {
+        display: flex;
+        gap: 15px; /* Mais espaço */
+        margin-top: 35px; /* Mais espaço */
+        justify-content: center;
+      }
+
+      .form-actions button[type="submit"] {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 14px 30px; /* Maior padding */
+        border-radius: 8px; /* Bordas mais suaves */
+        font-size: 17px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+      }
+
+      .form-actions button[type="submit"]:hover {
+        background-color: var(--button-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+      }
+
+      .form-actions button[type="button"] { /* Botão Cancelar */
+        background-color: var(--cancel-button-bg);
+        color: white;
+        padding: 14px 30px; /* Maior padding */
+        border-radius: 8px; /* Bordas mais suaves */
+        font-size: 17px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+      }
+
+      .form-actions button[type="button"]:hover {
+        background-color: var(--cancel-button-hover-bg);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-container">
+      <h1>Cadastro de Alunos</h1>
+      <button class="btn-back" onclick="window.location.href='/principal.html'">Voltar</button>
+
+      <div class="search-area">
+        <label for="campoBusca">Buscar Aluno:</label>
+        <input type="text" id="campoBusca" placeholder="Nome ou CPF" />
+        <button onclick="buscarAlunos()">Buscar</button>
+        <button onclick="limparBusca()">Limpar Busca</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaAlunos">
+          <!-- Linhas serão inseridas dinamicamente -->
+        </tbody>
+      </table>
+
+      <div class="form-container">
+        <h2 id="tituloForm">Novo Aluno</h2>
+        <form id="formAluno">
+          <input type="hidden" id="alunoId" />
+
+          <div class="form-group">
+            <label for="nomeAluno">Nome*:</label>
+            <input type="text" id="nomeAluno" required />
+          </div>
+
+          <div class="form-group">
+            <label for="cpfAluno">CPF*:</label>
+            <input
+              type="text"
+              id="cpfAluno"
+              required
+              placeholder="000.000.000-00"
+              pattern="\d{3}\.\d{3}\.\d{3}-\d{2}"
+              title="Formato de CPF: 000.000.000-00"
+              maxlength="14"
+              oninput="formatarCpfInput(this)"
+            />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit">Salvar</button>
+            <button type="button" onclick="limparForm()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      let alunos = [];
+
+      // Função para formatar o CPF no input enquanto o usuário digita
+      function formatarCpfInput(input) {
+        let value = input.value.replace(/\D/g, ''); // Remove tudo que não é dígito
+        if (value.length > 11) value = value.slice(0, 11); // Limita a 11 dígitos
+
+        if (value.length > 9) {
+          value = value.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
+        } else if (value.length > 6) {
+          value = value.replace(/^(\d{3})(\d{3})(\d{3})$/, '$1.$2.$3');
+        } else if (value.length > 3) {
+          value = value.replace(/^(\d{3})(\d{3})$/, '$1.$2');
+        } else if (value.length > 0) {
+          value = value.replace(/^(\d{3})$/, '$1');
+        }
+        input.value = value;
+      }
+
+      // Função auxiliar para formatar CPF para exibição
+      function formatarCpfParaExibicao(cpf) {
+        if (!cpf || cpf.length !== 11) return cpf; // Retorna o original se não for 11 dígitos
+        return cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
+      }
+
+      async function verificarSessao() {
+        try {
+          const response = await fetch("/api/auth/sessao");
+          if (!response.ok) {
+            window.location.href = "/login.html";
+            return;
+          }
+        } catch (error) {
+          console.error("Erro ao verificar sessão:", error);
+          alert("Erro ao verificar sua sessão. Por favor, faça login novamente.");
+          window.location.href = "/login.html";
+        }
+      }
+
+      async function carregarAlunos() {
+        try {
+          const response = await fetch("/api/alunos");
+          if (!response.ok) {
+            if (response.status === 401) {
+              alert("Sessão expirada ou não autorizado. Faça login novamente.");
+              window.location.href = "/login.html";
+            }
+            throw new Error(`Erro HTTP: ${response.status}`);
+          }
+          alunos = await response.json();
+          renderizarTabela(alunos);
+        } catch (error) {
+          console.error("Erro ao carregar alunos:", error);
+          alert("Não foi possível carregar a lista de alunos.");
+        }
+      }
+
+      function renderizarTabela(listaAlunos) {
+        const tbody = document.getElementById("tabelaAlunos");
+        tbody.innerHTML = "";
+
+        if (listaAlunos.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Nenhum aluno encontrado.</td></tr>';
+          return;
+        }
+
+        listaAlunos.forEach((aluno) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${aluno.id_aluno}</td>
+            <td>${aluno.nome}</td>
+            <td>${formatarCpfParaExibicao(aluno.cpf)}</td>
+            <td class="action-buttons">
+              <button class="btn-edit" onclick="editarAluno(${aluno.id_aluno})">Editar</button>
+              <button class="btn-delete" onclick="excluirAluno(${aluno.id_aluno})">Excluir</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      async function buscarAlunos() {
+        const termo = document.getElementById("campoBusca").value.trim();
+        if (!termo) {
+          carregarAlunos();
+          return;
+        }
+
+        try {
+          const response = await fetch(`/api/alunos/buscar?termo=${encodeURIComponent(termo)}`);
+          if (!response.ok) {
+            if (response.status === 401) {
+              alert("Sessão expirada ou não autorizado. Faça login novamente.");
+              window.location.href = "/login.html";
+            }
+            throw new Error(`Erro HTTP: ${response.status}`);
+          }
+          const resultadosBusca = await response.json();
+          renderizarTabela(resultadosBusca);
+        } catch (error) {
+          console.error("Erro ao buscar alunos:", error);
+          alert("Não foi possível realizar a busca de alunos.");
+        }
+      }
+
+      function limparBusca() {
+        document.getElementById("campoBusca").value = "";
+        carregarAlunos();
+      }
+
+      document.getElementById("formAluno").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const id = document.getElementById("alunoId").value;
+        const nome = document.getElementById("nomeAluno").value.trim();
+        let cpf = document.getElementById("cpfAluno").value.trim();
+
+        // Remove máscara do CPF antes de enviar
+        cpf = cpf.replace(/\D/g, '');
+
+        if (!nome || !cpf) {
+            alert("Por favor, preencha todos os campos obrigatórios.");
+            return;
+        }
+        if (cpf.length !== 11) {
+            alert("O CPF deve ter 11 dígitos.");
+            return;
+        }
+
+        const dados = { nome, cpf };
+
+        let url = "/api/alunos";
+        let method = "POST";
+
+        if (id) {
+          url = `/api/alunos/${id}`;
+          method = "PUT";
+        }
+
+        try {
+          const response = await fetch(url, {
+            method: method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(dados),
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            alert(data.mensagem);
+            limparForm();
+            carregarAlunos();
+          } else {
+            if (response.status === 401) {
+              alert("Sessão expirada ou não autorizado. Faça login novamente.");
+              window.location.href = "/login.html";
+            }
+            alert("Erro ao salvar aluno: " + (data.erro || "Tente novamente."));
+          }
+        } catch (error) {
+          console.error("Erro na requisição de salvar aluno:", error);
+          alert("Não foi possível conectar ao servidor para salvar o aluno.");
+        }
+      });
+
+      function editarAluno(id) {
+        const alunoParaEditar = alunos.find((aluno) => aluno.id_aluno === id);
+        if (alunoParaEditar) {
+          document.getElementById("tituloForm").textContent = "Editar Aluno";
+          document.getElementById("alunoId").value = alunoParaEditar.id_aluno;
+          document.getElementById("nomeAluno").value = alunoParaEditar.nome;
+          document.getElementById("cpfAluno").value = formatarCpfParaExibicao(alunoParaEditar.cpf); // Exibe formatado
+        } else {
+          alert("Aluno não encontrado para edição.");
+        }
+      }
+
+      async function excluirAluno(id) {
+        if (!confirm("Deseja realmente excluir este aluno?")) return;
+
+        try {
+          const response = await fetch(`/api/alunos/${id}`, {
+            method: "DELETE",
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            alert(data.mensagem);
+            carregarAlunos();
+          } else {
+            if (response.status === 401) {
+              alert("Sessão expirada ou não autorizado. Faça login novamente.");
+              window.location.href = "/login.html";
+            }
+            alert("Erro ao excluir aluno: " + (data.erro || "Não foi possível excluir o aluno. Verifique se há notas lançadas para ele."));
+          }
+        } catch (error) {
+          console.error("Erro na requisição de exclusão:", error);
+          alert("Não foi possível conectar ao servidor para excluir o aluno.");
+        }
+      }
+
+      function limparForm() {
+        document.getElementById("tituloForm").textContent = "Novo Aluno";
+        document.getElementById("formAluno").reset();
+        document.getElementById("alunoId").value = "";
+      }
+
+      verificarSessao();
+      carregarAlunos();
+    </script>
+  </body>
+</html>
